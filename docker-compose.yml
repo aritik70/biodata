@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  biodata-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: biodata-maker
+    ports:
+      - "80:80"
+    volumes:
+      # Mount logs directory to persist logs on host
+      - ./logs:/var/log/nginx
+    environment:
+      - TZ=Asia/Kolkata
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - biodata-network
+
+networks:
+  biodata-network:
+    driver: bridge
+
